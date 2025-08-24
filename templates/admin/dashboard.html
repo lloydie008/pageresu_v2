@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i data-feather="home" class="me-2"></i>Admin Dashboard
+    </h1>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Contestants</h5>
+                        <h2>{{ total_contestants }}</h2>
+                    </div>
+                    <i data-feather="users" style="width: 32px; height: 32px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Judges</h5>
+                        <h2>{{ total_judges }}</h2>
+                    </div>
+                    <i data-feather="user-check" style="width: 32px; height: 32px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Active Rounds</h5>
+                        <h2>{{ active_rounds }}</h2>
+                    </div>
+                    <i data-feather="clock" style="width: 32px; height: 32px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Total Scores</h5>
+                        <h2>{{ recent_scores|length }}</h2>
+                    </div>
+                    <i data-feather="edit" style="width: 32px; height: 32px;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('admin.contestants') }}" class="btn btn-outline-primary w-100">
+                            <i data-feather="users" class="me-2"></i>Manage Contestants
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('admin.rounds') }}" class="btn btn-outline-success w-100">
+                            <i data-feather="layers" class="me-2"></i>Manage Rounds
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{{ url_for('admin.results') }}" class="btn btn-outline-info w-100">
+                            <i data-feather="bar-chart" class="me-2"></i>View Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Scoring Activity -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Scoring Activity</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_scores %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Judge</th>
+                                <th>Contestant</th>
+                                <th>Category</th>
+                                <th>Score</th>
+                                <th>Submitted</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in recent_scores %}
+                            <tr>
+                                <td>{{ score.judge_user.username }}</td>
+                                <td>{{ score.contestant.division.name }} #{{ score.contestant.number }} - {{ score.contestant.name }}</td>
+                                <td>{{ score.category.name }}</td>
+                                <td>{{ "%.1f"|format(score.raw_score) }}</td>
+                                <td>{{ score.submitted_at.strftime('%H:%M') if score.submitted_at else '-' }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No recent scoring activity.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

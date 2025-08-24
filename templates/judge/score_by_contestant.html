@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}Score by Contestant{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1>
+            <i data-feather="user" class="me-2"></i>Score by Contestant
+        </h1>
+        <h4 class="text-muted">{{ contestant.division.name }} #{{ contestant.number }} - {{ contestant.name }}</h4>
+    </div>
+    <a href="{{ url_for('judge.dashboard') }}" class="btn btn-secondary">
+        <i data-feather="arrow-left" class="me-2"></i>Back to Dashboard
+    </a>
+</div>
+
+<!-- Contestant Information -->
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <h6 class="card-title">Contestant Details</h6>
+                <p class="mb-2"><strong>Name:</strong> {{ contestant.name }}</p>
+                <p class="mb-2"><strong>Number:</strong> {{ contestant.division.name }} #{{ contestant.number }}</p>
+                <p class="mb-0"><strong>Division:</strong> {{ contestant.division.name }}</p>
+            </div>
+            {% if contestant.photo_url %}
+            <div class="col-md-4 text-end">
+                <img src="{{ contestant.photo_url }}" alt="Contestant Photo" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Scoring Categories -->
+{% if round_categories %}
+<div class="row">
+    {% for round_category in round_categories %}
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">{{ round_category.category.name }}</h6>
+                <span class="badge bg-secondary">{{ "%.1f"|format(round_category.category.weight * 100) }}%</span>
+            </div>
+            <div class="card-body">
+                {% if round_category.category.description %}
+                <p class="card-text text-muted mb-3">{{ round_category.category.description }}</p>
+                {% endif %}
+                
+                {% if round_category.category.criteria %}
+                <div class="mb-3">
+                    <small class="text-muted">
+                        <strong>Criteria:</strong> {{ round_category.category.criteria }}
+                    </small>
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('judge.submit_score') }}">
+                    <input type="hidden" name="contestant_id" value="{{ contestant.id }}">
+                    <input type="hidden" name="round_category_id" value="{{ round_category.id }}">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Score (0-100)</label>
+                        <input 
+                            type="number" 
+                            class="form-control" 
+                            name="raw_score" 
+                            min="0" 
+                            max="100" 
+                            step="0.1"
+                            value="{{ existing_scores.get(round_category.id).raw_score if existing_scores.get(round_category.id) else '' }}"
+                            placeholder="Enter score..."
+                            required
+                        >
+                    </div>
+                    
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            {% if existing_scores.get(round_category.id) and existing_scores.get(round_category.id).is_submitted %}
+                            <span class="badge bg-success">Submitted</span>
+                            {% elif existing_scores.get(round_category.id) %}
+                            <span class="badge bg-warning">Draft</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Not scored</span>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i data-feather="save" class="me-1"></i>
+                            {% if existing_scores.get(round_category.id) %}Update{% else %}Submit{% endif %}
+                        </button>
+                    </div>
+                </form>
+                
+                {% if existing_scores.get(round_category.id) %}
+                <div class="mt-3 p-2 bg-light rounded">
+                    <small class="text-muted">
+                        <strong>Weighted Score:</strong> {{ "%.2f"|format(existing_scores.get(round_category.id).weighted_score) }}
+                        {% if existing_scores.get(round_category.id).submitted_at %}
+                        <br><strong>Submitted:</strong> {{ existing_scores.get(round_category.id).submitted_at.strftime('%H:%M on %m/%d') }}
+                        {% endif %}
+                    </small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Scoring Progress -->
+<div class="card mt-4">
+    <div class="card-body">
+        <h6 class="card-title">Scoring Progress for {{ contestant.name }}</h6>
+        {% set total_categories = round_categories|length %}
+        {% set completed_categories = existing_scores.values()|selectattr('is_submitted')|list|length %}
+        
+        <div class="row">
+            <div class="col-md-4">
+                <div class="text-center">
+                    <h3 class="text-primary">{{ completed_categories }}/{{ total_categories }}</h3>
+                    <p class="text-muted mb-0">Categories Completed</p>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="progress" style="height: 20px;">
+                    <div class="progress-bar" style="width: {{ (completed_categories / total_categories * 100) if total_categories > 0 else 0 }}%">
+                        {{ "%.0f"|format((completed_categories / total_categories * 100) if total_categories > 0 else 0) }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i data-feather="grid" style="width: 48px; height: 48px;" class="text-muted mb-3"></i>
+        <h5 class="text-muted">No categories available</h5>
+        <p class="text-muted">No categories are available for scoring this contestant at this time.</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Navigation -->
+<div class="card mt-4">
+    <div class="card-body">
+        <h6 class="card-title">Quick Navigation</h6>
+        <div class="btn-group">
+            <a href="{{ url_for('judge.dashboard') }}" class="btn btn-outline-primary">
+                <i data-feather="home" class="me-1"></i>Dashboard
+            </a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                <i data-feather="printer" class="me-1"></i>Print
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-focus on first empty score input
+document.addEventListener('DOMContentLoaded', function() {
+    const firstEmptyInput = document.querySelector('input[name="raw_score"][value=""]');
+    if (firstEmptyInput) {
+        firstEmptyInput.focus();
+    }
+});
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('form');
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const scoreInput = this.querySelector('input[name="raw_score"]');
+            const score = parseFloat(scoreInput.value);
+            
+            if (isNaN(score) || score < 0 || score > 100) {
+                e.preventDefault();
+                alert('Please enter a valid score between 0 and 100.');
+                scoreInput.focus();
+                return false;
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

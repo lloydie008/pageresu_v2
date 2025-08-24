@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Rounds{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i data-feather="layers" class="me-2"></i>Manage Rounds
+    </h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createRoundModal">
+        <i data-feather="plus" class="me-2"></i>Add Round
+    </button>
+</div>
+
+<!-- Rounds List -->
+<div class="card">
+    <div class="card-body">
+        {% if rounds %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Round #</th>
+                        <th>Name</th>
+                        <th>Description</th>
+                        <th>Categories</th>
+                        <th>Top N Advance</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for round in rounds %}
+                    <tr>
+                        <td><strong>{{ round.round_number }}</strong></td>
+                        <td>{{ round.name }}</td>
+                        <td>{{ round.description or '-' }}</td>
+                        <td>{{ round.round_categories|length }} categories</td>
+                        <td>{{ round.top_n_advance or 'All' }}</td>
+                        <td>
+                            {% if round.is_completed %}
+                            <span class="badge bg-success">Completed</span>
+                            {% elif round.is_locked %}
+                            <span class="badge bg-warning">Locked</span>
+                            {% elif round.is_active %}
+                            <span class="badge bg-primary">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                {% if not round.is_active and not round.is_completed %}
+                                <form method="POST" action="{{ url_for('admin.activate_round', round_id=round.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-success" title="Activate">
+                                        <i data-feather="play"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                {% if round.is_active and not round.is_locked %}
+                                <form method="POST" action="{{ url_for('admin.lock_round', round_id=round.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-warning" title="Lock">
+                                        <i data-feather="lock"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                {% if round.is_active and not round.is_completed %}
+                                <form method="POST" action="{{ url_for('admin.complete_round', round_id=round.id) }}" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-primary" title="Complete">
+                                        <i data-feather="check"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                                
+                                <button class="btn btn-outline-secondary" title="Edit">
+                                    <i data-feather="edit"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i data-feather="layers" style="width: 48px; height: 48px;" class="text-muted mb-3"></i>
+            <h5 class="text-muted">No rounds found</h5>
+            <p class="text-muted">Create your first round to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Create Round Modal -->
+<div class="modal fade" id="createRoundModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.create_round') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Round</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">Round Name *</label>
+                                <input type="text" class="form-control" id="name" name="name" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="top_n_advance" class="form-label">Top N to Advance</label>
+                                <input type="number" class="form-control" id="top_n_advance" name="top_n_advance" min="1">
+                                <div class="form-text">Leave empty to advance all contestants.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Categories to Include *</label>
+                        {% if categories %}
+                        <div class="border rounded p-3">
+                            {% for category in categories %}
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="category_{{ category.id }}" name="category_ids" value="{{ category.id }}">
+                                <label class="form-check-label" for="category_{{ category.id }}">
+                                    {{ category.name }} ({{ "%.1f"|format(category.weight * 100) }}%)
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning">
+                            <i data-feather="alert-triangle" class="me-2"></i>
+                            No categories available. Please create categories first.
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" {% if not categories %}disabled{% endif %}>Create Round</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

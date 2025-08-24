@@ -1,0 +1,87 @@
+Build a LAN-based offline pageant tabulation system using Python (Flask) with the following specifications:
+
+Core Features
+
+Male and Female divisions (extensible).
+
+Categories (e.g., Talent, Formal Wear) with editable criteria + weights.
+
+Multiple rounds (Round 1, Round 2, Round 3, etc.), configurable Top N to advance.
+
+Admin can add, edit, delete, or reorder both categories and rounds.
+
+Contestants: number, name, division, optional photo.
+
+Judges only score if the round + category is activated by admin.
+
+Judges can score either:
+
+By category (all contestants, one category view).
+
+By contestant (one contestant across all categories).
+
+Weighted scoring system: each criterion has percentage weight.
+
+Leaderboard auto-calculates total per contestant after round closes.
+
+Print-ready + export to PDF/CSV results.
+
+Admin Panel
+
+Manage divisions, contestants, judges.
+
+Create, edit, delete, and reorder categories and rounds.
+
+Activate/deactivate categories & rounds (only active ones appear for judges).
+
+Lock a category/round → judges cannot edit after locking.
+
+Advance Top N contestants to next round.
+
+Override scores or resolve ties with reason logged in audit trail.
+
+Dashboard shows current open/closed rounds, judges’ activity.
+
+Judge Panel
+
+Login (Flask-Login).
+
+Only see scoring forms for active rounds/categories.
+
+Score per contestant × criterion.
+
+Two modes:
+
+By Category: see all contestants in a category → enter scores for each.
+
+By Contestant: see one contestant → enter scores across all categories.
+
+Can edit until locked by admin.
+
+Cannot see other judges’ scores.
+
+Technical Requirements
+
+Python 3 + Flask + SQLAlchemy (SQLite default).
+
+Jinja2 templates with offline Bootstrap for styling (no CDN).
+
+Flask-WTF for forms, Flask-Login for auth.
+
+PDF export: WeasyPrint (preferred) or xhtml2pdf.
+
+LAN deployable: bind to 0.0.0.0.
+
+Organized into blueprints: /auth, /admin, /judge.
+
+Include requirements.txt + README with setup instructions.
+
+UI Notes
+
+Admin: clear dashboard, CRUD for categories & rounds, activation toggles.
+
+Judge: simple toggle (By Category / By Contestant) for entering scores.
+
+Results: printable tables per round, per category, per division.
+
+Deliver: full Flask project, modular code, clean UI, and ready to run with flask run.

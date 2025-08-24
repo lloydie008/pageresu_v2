@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Judges{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>
+        <i data-feather="user-check" class="me-2"></i>Manage Judges
+    </h1>
+    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createJudgeModal">
+        <i data-feather="plus" class="me-2"></i>Add Judge
+    </button>
+</div>
+
+<!-- Judges List -->
+<div class="card">
+    <div class="card-body">
+        {% if judges %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Name</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Scores Submitted</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for judge in judges %}
+                    <tr>
+                        <td><strong>{{ judge.username }}</strong></td>
+                        <td>{{ judge.email }}</td>
+                        <td>
+                            {% if judge.judge_profile %}
+                            {{ judge.judge_profile.first_name }} {{ judge.judge_profile.last_name }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if judge.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ judge.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ judge.scores|selectattr('is_submitted')|list|length }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" title="Edit" onclick="editJudge({{ judge.id }}, '{{ judge.email }}', '{{ judge.judge_profile.first_name if judge.judge_profile else '' }}', '{{ judge.judge_profile.last_name if judge.judge_profile else '' }}')">
+                                    <i data-feather="edit"></i>
+                                </button>
+                                <button class="btn btn-outline-info" title="Reset Password" onclick="resetPassword({{ judge.id }}, '{{ judge.username }}')">
+                                    <i data-feather="key"></i>
+                                </button>
+                                <form method="POST" action="{{ url_for('admin.toggle_judge', judge_id=judge.id) }}" style="display:inline;">
+                                    {% if judge.is_active %}
+                                    <button type="submit" class="btn btn-outline-warning" title="Deactivate" onclick="return confirm('Are you sure you want to deactivate this judge?')">
+                                        <i data-feather="user-x"></i>
+                                    </button>
+                                    {% else %}
+                                    <button type="submit" class="btn btn-outline-success" title="Activate">
+                                        <i data-feather="user-check"></i>
+                                    </button>
+                                    {% endif %}
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i data-feather="user-check" style="width: 48px; height: 48px;" class="text-muted mb-3"></i>
+            <h5 class="text-muted">No judges found</h5>
+            <p class="text-muted">Create your first judge account to get started.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Create Judge Modal -->
+<div class="modal fade" id="createJudgeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('admin.create_judge') }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add New Judge</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="first_name" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="first_name" name="first_name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="last_name" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="last_name" name="last_name">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Username *</label>
+                        <input type="text" class="form-control" id="username" name="username" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="email" name="email" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password *</label>
+                        <input type="password" class="form-control" id="password" name="password" required>
+                        <div class="form-text">Minimum 6 characters recommended.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Judge</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Judge Modal -->
+<div class="modal fade" id="editJudgeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="editJudgeForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Judge</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit_first_name" class="form-label">First Name</label>
+                                <input type="text" class="form-control" id="edit_first_name" name="first_name">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="edit_last_name" class="form-label">Last Name</label>
+                                <input type="text" class="form-control" id="edit_last_name" name="last_name">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_email" class="form-label">Email *</label>
+                        <input type="email" class="form-control" id="edit_email" name="email" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Judge</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Reset Password Modal -->
+<div class="modal fade" id="resetPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="POST" id="resetPasswordForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Reset Password</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Reset password for judge: <strong id="resetJudgeName"></strong></p>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New Password *</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" required>
+                        <div class="form-text">Minimum 6 characters recommended.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function editJudge(judgeId, email, firstName, lastName) {
+    document.getElementById('editJudgeForm').action = '/admin/judges/' + judgeId + '/edit';
+    document.getElementById('edit_email').value = email;
+    document.getElementById('edit_first_name').value = firstName;
+    document.getElementById('edit_last_name').value = lastName;
+    
+    const modal = new bootstrap.Modal(document.getElementById('editJudgeModal'));
+    modal.show();
+}
+
+function resetPassword(judgeId, username) {
+    document.getElementById('resetPasswordForm').action = '/admin/judges/' + judgeId + '/reset_password';
+    document.getElementById('resetJudgeName').textContent = username;
+    document.getElementById('new_password').value = '';
+    
+    const modal = new bootstrap.Modal(document.getElementById('resetPasswordModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

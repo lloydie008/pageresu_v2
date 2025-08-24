@@ -1,0 +1,353 @@
+/* Print-specific styles for pageant tabulation system */
+
+@media print {
+    /* Hide navigation and non-essential elements */
+    .navbar,
+    .btn:not(.no-print),
+    .alert,
+    .modal,
+    .dropdown-menu,
+    .pagination,
+    .card-header .btn,
+    .form-control,
+    .form-select,
+    .no-print {
+        display: none !important;
+    }
+    
+    /* Reset page margins and colors */
+    body {
+        margin: 0;
+        padding: 20px;
+        background: white !important;
+        color: black !important;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+    
+    /* Container adjustments */
+    .container {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    /* Card styling for print */
+    .card {
+        border: 1px solid #ddd !important;
+        box-shadow: none !important;
+        background: white !important;
+        margin-bottom: 20px;
+        page-break-inside: avoid;
+    }
+    
+    .card-header {
+        background: #f8f9fa !important;
+        color: black !important;
+        border-bottom: 1px solid #ddd !important;
+        padding: 10px 15px;
+    }
+    
+    .card-body {
+        padding: 15px;
+        color: black !important;
+    }
+    
+    /* Table styling */
+    table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        margin-bottom: 20px;
+        font-size: 11px;
+    }
+    
+    th, td {
+        border: 1px solid #ddd !important;
+        padding: 8px !important;
+        text-align: left !important;
+        background: white !important;
+        color: black !important;
+    }
+    
+    th {
+        background: #f8f9fa !important;
+        font-weight: bold !important;
+        font-size: 10px;
+    }
+    
+    /* Results table specific styling */
+    .table-striped tbody tr:nth-of-type(odd) {
+        background: #f9f9f9 !important;
+    }
+    
+    .table-warning {
+        background: #fff3cd !important;
+    }
+    
+    /* Badge styling */
+    .badge {
+        background: #6c757d !important;
+        color: white !important;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 9px;
+    }
+    
+    .badge.bg-success {
+        background: #198754 !important;
+    }
+    
+    .badge.bg-warning {
+        background: #ffc107 !important;
+        color: black !important;
+    }
+    
+    .badge.bg-primary {
+        background: #0d6efd !important;
+    }
+    
+    /* Headers and titles */
+    h1, h2, h3, h4, h5, h6 {
+        color: black !important;
+        margin-bottom: 10px;
+        page-break-after: avoid;
+    }
+    
+    h1 {
+        font-size: 18px;
+        text-align: center;
+        border-bottom: 2px solid #ddd;
+        padding-bottom: 10px;
+        margin-bottom: 20px;
+    }
+    
+    h2 {
+        font-size: 16px;
+    }
+    
+    h3, h4 {
+        font-size: 14px;
+    }
+    
+    h5, h6 {
+        font-size: 12px;
+    }
+    
+    /* Page breaks */
+    .page-break {
+        page-break-before: always;
+    }
+    
+    .page-break-inside-avoid {
+        page-break-inside: avoid;
+    }
+    
+    /* Header information */
+    .print-header {
+        text-align: center;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #333;
+        padding-bottom: 15px;
+    }
+    
+    .print-header h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: bold;
+    }
+    
+    .print-header p {
+        margin: 5px 0;
+        font-size: 14px;
+        color: #666;
+    }
+    
+    /* Results specific styling */
+    .results-summary {
+        background: #f8f9fa !important;
+        border: 1px solid #ddd !important;
+        padding: 15px;
+        margin-bottom: 20px;
+        page-break-inside: avoid;
+    }
+    
+    .division-header {
+        background: #e9ecef !important;
+        font-weight: bold !important;
+        text-align: center;
+    }
+    
+    /* Ranking highlights */
+    tr:nth-child(1) td:first-child,
+    tr:nth-child(2) td:first-child,
+    tr:nth-child(3) td:first-child {
+        font-weight: bold !important;
+    }
+    
+    /* Hide interactive elements */
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="button"],
+    button,
+    .btn-group,
+    .dropdown,
+    .modal-backdrop {
+        display: none !important;
+    }
+    
+    /* Footer for each page */
+    @page {
+        margin: 1cm;
+        @bottom-right {
+            content: "Page " counter(page) " of " counter(pages);
+            font-size: 9px;
+            color: #666;
+        }
+        @bottom-left {
+            content: "Pageant Tabulation System";
+            font-size: 9px;
+            color: #666;
+        }
+    }
+    
+    /* Links styling */
+    a {
+        color: black !important;
+        text-decoration: none !important;
+    }
+    
+    /* Progress bars */
+    .progress {
+        display: none !important;
+    }
+    
+    /* Icons - hide feather icons in print */
+    [data-feather] {
+        display: none !important;
+    }
+    
+    /* Score forms - show only values */
+    .form-control[readonly] {
+        display: inline !important;
+        border: none !important;
+        background: transparent !important;
+        padding: 0 !important;
+        font-weight: bold;
+    }
+    
+    /* Contestant photos */
+    img.img-thumbnail {
+        max-width: 80px !important;
+        max-height: 80px !important;
+        border: 1px solid #ddd !important;
+    }
+    
+    /* Division sections */
+    .division-section {
+        page-break-before: always;
+    }
+    
+    .division-section:first-child {
+        page-break-before: auto;
+    }
+    
+    /* Summary statistics */
+    .print-stats {
+        display: flex;
+        justify-content: space-around;
+        margin: 20px 0;
+        padding: 15px;
+        border: 1px solid #ddd;
+        background: #f8f9fa !important;
+    }
+    
+    .print-stats div {
+        text-align: center;
+    }
+    
+    .print-stats h3 {
+        margin: 0;
+        font-size: 18px;
+    }
+    
+    .print-stats p {
+        margin: 5px 0 0 0;
+        font-size: 12px;
+        color: #666;
+    }
+    
+    /* Ensure proper spacing between sections */
+    .scoring-section {
+        margin-bottom: 30px;
+        page-break-inside: avoid;
+    }
+    
+    /* Text utilities for print */
+    .text-muted {
+        color: #666 !important;
+    }
+    
+    .text-primary {
+        color: #0d6efd !important;
+    }
+    
+    .text-success {
+        color: #198754 !important;
+    }
+    
+    .text-warning {
+        color: #ffc107 !important;
+    }
+    
+    .text-danger {
+        color: #dc3545 !important;
+    }
+    
+    /* Signature lines for official documents */
+    .signature-section {
+        margin-top: 50px;
+        page-break-inside: avoid;
+    }
+    
+    .signature-line {
+        border-bottom: 1px solid #333;
+        width: 200px;
+        margin: 30px 20px 10px 0;
+        display: inline-block;
+    }
+    
+    .signature-label {
+        font-size: 10px;
+        color: #666;
+        margin-left: 20px;
+    }
+}
+
+/* Print button styling when visible */
+.print-only {
+    display: none;
+}
+
+@media print {
+    .print-only {
+        display: block !important;
+    }
+}
+
+/* High contrast mode for better printing */
+@media print and (prefers-contrast: high) {
+    body {
+        color: black !important;
+        background: white !important;
+    }
+    
+    .card,
+    .table th,
+    .table td {
+        border-color: black !important;
+    }
+    
+    .badge {
+        border: 1px solid black !important;
+    }
+}
